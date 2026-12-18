@@ -1,11 +1,11 @@
-# KRangkai: Rakitkata for Kindle
+# KRangkai
 
 A word game in Bahasa Indonesia for jailbroken Kindle e-readers. Guess a
 **three-syllable** word in six tries. Every syllable has three boxes: the first
 letter(s) (*awal*), the vowel (*vokal*, the round box) and the last letter
 (*akhir*). The game splits what you type into syllables as you type.
 
-<img src="assets/screenshot.png" width="380" alt="Rakitkata on a Kindle-sized screen">
+<img src="assets/screenshot.png" width="380" alt="KRangkai on a Kindle-sized screen">
 
 ## Feedback
 
@@ -35,7 +35,7 @@ You need a jailbroken Kindle that can run scriptlets, the same setup as
 3. Copy the `krangkai` folder **and** `krangkai.sh` into the Kindle's
    `documents` folder.
 4. Eject the Kindle.
-5. Open the **Rakitkata** book in the library. It installs the app and starts it.
+5. Open the **KRangkai** book in the library. It installs the app and starts it.
 
 Run `krangkai.sh` again after copying a new version, so the updated files are
 installed.
@@ -52,7 +52,7 @@ keyboard too (Enter to guess, Backspace to delete).
   Everything is sized from the screen width, from 600 px Kindles to the Scribe.
 - `krangkai/js/words.js`: generated word data (about 250 KB).
 - `data/`: the word lists as plain text. `answers.txt` is in daily order.
-- `tools/make_lists.py`: makes `data/` from the Rakitkata research lexicon
+- `tools/make_lists.py`: makes `data/` from the project's research lexicon
   (KBBI words annotated with syllables, labels and frequency).
 - `tools/build.py`: makes `words.js`, the cover icon, `krangkai.sh` and
   `builds/krangkai.zip`. Run it after changing anything:

@@ -69,8 +69,10 @@ def build_icon():
         w = d.textbbox((0, 0), text, font=f)[2]
         d.text(((W - w) / 2, y), text, font=f, fill=0)
 
-    centered(70, 'RAKIT', font(92))
-    centered(170, 'KATA', font(92))
+    size = 100
+    while d.textbbox((0, 0), 'KRangkai', font=font(size))[2] > W - 60:
+        size -= 2
+    centered(130, 'KRangkai', font(size))
 
     # guess KE.LA.PA then answer PE.LA.NGI, drawn like the game board
     rows = [
@@ -108,7 +110,7 @@ def build_icon():
 
 
 LAUNCHER = r'''#!/bin/sh
-# Name: Rakitkata
+# Name: KRangkai
 # Author: naksuu24
 # DontUseFBInk
 # Icon: data:image/png;base64,{icon}
