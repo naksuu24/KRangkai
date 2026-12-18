@@ -1,5 +1,5 @@
 /*
- * Rakitkata: tebak kata tiga suku kata.
+ * KRangkai: tebak kata tiga suku kata.
  * Written in plain ES5 so it runs in the Kindle's old WebKit (mesquite) as well
  * as in any desktop or phone browser. No network, no build step at runtime.
  * Word data comes from js/words.js (ANSWERS, GUESS3, WORDS2, SPLITS).
@@ -11,7 +11,7 @@ var SLOTS = SYLLABLES * 3;           // onset, vowel, coda for each syllable
 var MAX_INPUT = 16;                  // letters
 var START_DATE = new Date(2026, 11, 18); // puzzle #1 (local time)
 var CLITICS = ['nya', 'ku', 'mu', 'lah', 'kah', 'pun'];
-var STORE = 'rakitkata-';
+var STORE = 'rakitkata-';           // storage key prefix; kept so saved games and stats survive the rename
 
 var MARK = { none: '', correct: 'correct', present: 'present', absent: 'absent',
              emptyok: 'emptyok', missing: 'missing' };
@@ -190,7 +190,7 @@ function startDaily() {
   var saved = load('harian', null);
   if (saved && saved.day === day) { replay(saved.guesses); }
   render();
-  if (!game.over) { showMessage('Harian #' + day + ': tebak kata tiga suku kata'); }
+  showMessage(game.over ? endText() : 'Harian #' + day + ': tebak kata tiga suku kata');
 }
 
 function startPractice(fresh) {
@@ -203,7 +203,7 @@ function startPractice(fresh) {
     save('latihan', { answerIndex: game.answerIndex, guesses: [] });
   }
   render();
-  if (!game.over) { showMessage('Latihan: kata acak, main sepuasnya'); }
+  showMessage(game.over ? endText() : 'Latihan: kata acak, main sepuasnya');
 }
 
 function replay(words) {
@@ -304,11 +304,14 @@ function submit() {
   persist();
   render();
   if (game.over) {
-    var msg = game.won ? winText(game.rows.length) : 'Jawabannya: ' + prettySplit(game.answer).toUpperCase();
-    if (game.won) { msg += ' ' + prettySplit(game.answer).toUpperCase(); }
-    showMessage(msg);
+    showMessage(endText());
     setTimeout(showStats, 600);
   }
+}
+
+function endText() {
+  var w = prettySplit(game.answer).toUpperCase();
+  return game.won ? winText(game.rows.length) + ' ' + w : 'Jawabannya: ' + w;
 }
 
 function winText(n) {
@@ -480,7 +483,7 @@ function showHelp() {
        'akhiran -ku, -mu, -nya, -lah, -kah, -pun boleh dipakai untuk menebak.</p>';
   h += '<p><b>Harian</b>: satu kata yang sama setiap hari. <b>Latihan</b>: kata acak, sepuasnya.</p>';
   h += '<h2>Tentang</h2>';
-  h += '<p class="small">Rakitkata untuk Kindle. Daftar kata disusun dari data KBBI (Badan Bahasa) ' +
+  h += '<p class="small">KRangkai, tebak kata untuk Kindle. Daftar kata disusun dari data KBBI (Badan Bahasa) ' +
        'dan frekuensi kata dari wordfreq dan FrequencyWords. ' +
        'Cara pasang di Kindle mengikuti KWordle karya kurizu (lisensi MIT). ' +
        ANSWERS.length + ' kata jawaban, ' + GUESS3.length + ' kata tebakan.</p>';
@@ -525,7 +528,7 @@ function showStats() {
 function fitScreen() {
   var w = window.innerWidth || document.documentElement.clientWidth || 600;
   var h = window.innerHeight || document.documentElement.clientHeight || 800;
-  var unit = Math.min(w / 25, h / 34.5);
+  var unit = Math.min(w / 25, h / 35.5);
   if (unit < 10) { unit = 10; }
   document.documentElement.style.fontSize = unit.toFixed(2) + 'px';
 }

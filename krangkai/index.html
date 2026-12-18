@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Rakitkata</title>
+  <title>KRangkai</title>
   <link href="main.css" rel="stylesheet">
   <script src="js/words.js"></script>
   <script src="main.js"></script>
@@ -16,7 +16,7 @@
           appId: 'io.github.naksuu24.krangkai',
           topNavBar: {
             template: 'title',
-            title: 'Rakitkata',
+            title: 'KRangkai',
             buttons: [
               { id: 'KPP_MORE', state: 'enabled', handling: 'system' },
               { id: 'KPP_CLOSE', state: 'enabled', handling: 'system' }
@@ -26,7 +26,7 @@
             clientParams: {
               profile: {
                 name: 'default',
-                items: [{ id: 'RAKITKATA_RELOAD', state: 'enabled', handling: 'notifyApp', label: 'Muat ulang', position: 0 }],
+                items: [{ id: 'KRANGKAI_RELOAD', state: 'enabled', handling: 'notifyApp', label: 'Muat ulang', position: 0 }],
                 selectionMode: 'none',
                 closeOnUse: true
               }
@@ -34,7 +34,7 @@
           }
         });
         window.kindle.messaging.receiveMessage('systemMenuItemSelected', function (type, id) {
-          if (id === 'RAKITKATA_RELOAD') { window.location.reload(); }
+          if (id === 'KRANGKAI_RELOAD') { window.location.reload(); }
         });
       } catch (e) { /* not a Kindle, or legacy firmware */ }
     }
@@ -48,7 +48,7 @@
 <body onload="onPageLoad()">
   <div id="app">
     <div id="top">
-      <span id="title">RAKITKATA</span>
+      <span id="title">KRangkai</span>
       <span id="mode">&nbsp;</span>
     </div>
 

@@ -1,8 +1,8 @@
 <?xml version="1.0"?>
 <widget id="io.github.naksuu24.krangkai" version="1.0" viewmodes="application" xmlns="http://www.w3.org/ns/widgets"
     xmlns:kindle="http://kindle.amazon.com/ns/widget-extensions">
-    <name xml:lang="id">Rakitkata</name>
-    <description xml:lang="id">Rakitkata: tebak kata tiga suku kata</description>
+    <name xml:lang="id">KRangkai</name>
+    <description xml:lang="id">KRangkai: tebak kata tiga suku kata</description>
 
     <content src="index.html" />
 

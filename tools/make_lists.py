@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the plain-text word lists in data/ from the Rakitkata research lexicon.
+"""Build the plain-text word lists in data/ from the project's word-length research lexicon.
 
 Inputs (from the word-length research, not stored in this repo):
   lexicon.csv          51k annotated KBBI words (syllable counts, labels, frequency)
