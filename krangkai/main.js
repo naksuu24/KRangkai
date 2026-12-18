@@ -190,7 +190,7 @@ function startDaily() {
   var saved = load('harian', null);
   if (saved && saved.day === day) { replay(saved.guesses); }
   render();
-  showMessage(game.over ? endText() : 'Harian #' + day + ': tebak kata tiga suku kata');
+  if (game.over) { showMessage(endText()); } else { clearMessage(); }
 }
 
 function startPractice(fresh) {
@@ -203,7 +203,7 @@ function startPractice(fresh) {
     save('latihan', { answerIndex: game.answerIndex, guesses: [] });
   }
   render();
-  showMessage(game.over ? endText() : 'Latihan: kata acak, main sepuasnya');
+  if (game.over) { showMessage(endText()); } else { clearMessage(); }
 }
 
 function replay(words) {
@@ -355,7 +355,7 @@ function buildKeyboard() {
     var row = el('div', 'krow');
     for (var i = 0; i < KEY_ROWS[r].length; i++) {
       var k = KEY_ROWS[r][i];
-      var label = k === 'ENTER' ? '\u2713' : (k === 'BACK' ? '\u232b' : k.toUpperCase());
+      var label = k === 'ENTER' ? '\u2713' : (k === 'BACK' ? '\u2190' : k.toUpperCase());
       var cls = 'key' + (k === 'ENTER' || k === 'BACK' ? ' wide' : '') + (k.length === 2 ? ' digraph' : '');
       var b = el('div', cls, label);
       b.setAttribute('data-key', k);
@@ -415,11 +415,11 @@ function renderKeys() {
 function render() {
   renderRows();
   renderKeys();
-  var title = game.mode === 'harian' ? 'Harian #' + game.day : 'Latihan';
-  document.getElementById('mode').innerHTML = '';
-  document.getElementById('mode').appendChild(document.createTextNode(title));
-  document.getElementById('btn-harian').className = 'btn' + (game.mode === 'harian' ? ' on' : '');
-  document.getElementById('btn-latihan').className = 'btn' + (game.mode === 'latihan' ? ' on' : '');
+  var daily = document.getElementById('tab-harian');
+  daily.innerHTML = '';
+  daily.appendChild(document.createTextNode('Harian #' + todayNumber()));
+  daily.className = 'tab' + (game.mode === 'harian' ? ' on' : '');
+  document.getElementById('tab-latihan').className = 'tab' + (game.mode === 'latihan' ? ' on' : '');
   document.getElementById('btn-baru').style.display = game.mode === 'latihan' ? '' : 'none';
 }
 
@@ -531,6 +531,17 @@ function fitScreen() {
   var unit = Math.min(w / 25, h / 35.5);
   if (unit < 10) { unit = 10; }
   document.documentElement.style.fontSize = unit.toFixed(2) + 'px';
+  centerApp();
+}
+
+// Split leftover height above and below the game instead of leaving it all at the bottom.
+function centerApp() {
+  var app = document.getElementById('app');
+  if (!app) { return; }
+  app.style.marginTop = '0px';
+  var h = window.innerHeight || document.documentElement.clientHeight || 800;
+  var spare = h - app.offsetHeight;
+  app.style.marginTop = (spare > 0 ? Math.floor(spare / 2) : 0) + 'px';
 }
 
 /* ---------- start ---------- */
@@ -557,6 +568,7 @@ function onPageLoad() {
   };
   var mode = load('mode', 'harian');
   if (mode === 'latihan') { startPractice(false); } else { startDaily(); }
+  centerApp();
   if (!load('seen-help', false)) { save('seen-help', true); showHelp(); }
 }
 

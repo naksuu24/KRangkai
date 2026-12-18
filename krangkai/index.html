@@ -49,7 +49,7 @@
   <div id="app">
     <div id="top">
       <span id="title">KRangkai</span>
-      <span id="mode">&nbsp;</span>
+      <span id="tabs"><span class="tab" id="tab-harian" onclick="chooseMode('harian')">Harian</span><span class="tab" id="tab-latihan" onclick="chooseMode('latihan')">Latihan</span></span>
     </div>
 
     <div id="board"></div>
@@ -59,8 +59,6 @@
     <div id="keyboard"></div>
 
     <div id="buttons">
-      <div class="btn" id="btn-harian" onclick="chooseMode('harian')">Harian</div>
-      <div class="btn" id="btn-latihan" onclick="chooseMode('latihan')">Latihan</div>
       <div class="btn" id="btn-baru" onclick="newPractice()" style="display:none">Kata baru</div>
       <div class="btn" onclick="showStats()">Statistik</div>
       <div class="btn" onclick="showHelp()">Bantuan</div>
