@@ -1,0 +1,85 @@
+<!DOCTYPE HTML>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Rakitkata</title>
+  <link href="main.css" rel="stylesheet">
+  <script src="js/words.js"></script>
+  <script src="main.js"></script>
+  <script>
+    // Kindle only: title bar with a close button (newer firmware). Older firmware
+    // and normal browsers have no window.kindle, so this does nothing there.
+    function kindleChrome() {
+      try {
+        window.kindle.messaging.sendMessage('com.lab126.chromebar', 'configureChrome', {
+          appId: 'io.github.naksuu24.krangkai',
+          topNavBar: {
+            template: 'title',
+            title: 'Rakitkata',
+            buttons: [
+              { id: 'KPP_MORE', state: 'enabled', handling: 'system' },
+              { id: 'KPP_CLOSE', state: 'enabled', handling: 'system' }
+            ]
+          },
+          systemMenu: {
+            clientParams: {
+              profile: {
+                name: 'default',
+                items: [{ id: 'RAKITKATA_RELOAD', state: 'enabled', handling: 'notifyApp', label: 'Muat ulang', position: 0 }],
+                selectionMode: 'none',
+                closeOnUse: true
+              }
+            }
+          }
+        });
+        window.kindle.messaging.receiveMessage('systemMenuItemSelected', function (type, id) {
+          if (id === 'RAKITKATA_RELOAD') { window.location.reload(); }
+        });
+      } catch (e) { /* not a Kindle, or legacy firmware */ }
+    }
+    try {
+      if (window.kindle && window.kindle.appmgr) {
+        window.kindle.appmgr.ongo = function () { kindleChrome(); };
+      }
+    } catch (e) { /* ignore */ }
+  </script>
+</head>
+<body onload="onPageLoad()">
+  <div id="app">
+    <div id="top">
+      <span id="title">RAKITKATA</span>
+      <span id="mode">&nbsp;</span>
+    </div>
+
+    <div id="board"></div>
+
+    <div id="message">&nbsp;</div>
+
+    <div id="keyboard"></div>
+
+    <div id="buttons">
+      <div class="btn" id="btn-harian" onclick="chooseMode('harian')">Harian</div>
+      <div class="btn" id="btn-latihan" onclick="chooseMode('latihan')">Latihan</div>
+      <div class="btn" id="btn-baru" onclick="newPractice()" style="display:none">Kata baru</div>
+      <div class="btn" onclick="showStats()">Statistik</div>
+      <div class="btn" onclick="showHelp()">Bantuan</div>
+    </div>
+  </div>
+
+  <div id="help-modal" class="modal">
+    <div class="modal-box">
+      <div class="close" onclick="closeModal('help-modal')">Tutup</div>
+      <div id="help-content"></div>
+      <div class="btn wide-btn" onclick="closeModal('help-modal')">Mulai main</div>
+    </div>
+  </div>
+
+  <div id="stats-modal" class="modal">
+    <div class="modal-box">
+      <div class="close" onclick="closeModal('stats-modal')">Tutup</div>
+      <div id="stats-content"></div>
+    </div>
+  </div>
+</body>
+</html>

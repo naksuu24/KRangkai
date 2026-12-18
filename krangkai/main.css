@@ -1,0 +1,259 @@
+/*
+ * E-ink first: pure black, white and two greys, no animation, no shadows,
+ * no transparency. Layout uses inline-block (no flexbox) for old Kindle WebKit.
+ * All sizes are rem; main.js sets the root font size to fit the screen.
+ */
+
+html { font-size: 16px; }
+
+body {
+  margin: 0;
+  padding: 0;
+  background: #fff;
+  color: #000;
+  font-family: "Amazon Ember", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
+}
+
+#app {
+  width: 25rem;
+  margin: 0 auto;
+  text-align: center;
+}
+
+/* ---- header ---- */
+
+#top {
+  height: 2.1rem;
+  line-height: 2.1rem;
+  border-bottom: 0.08rem solid #000;
+  margin: 0 0.4rem 0.5rem;
+  text-align: left;
+}
+
+#title {
+  font-size: 1.15rem;
+  font-weight: bold;
+  letter-spacing: 0.15rem;
+}
+
+#mode {
+  float: right;
+  font-size: 0.8rem;
+  font-weight: bold;
+}
+
+/* ---- board ---- */
+
+#board { margin: 0 auto; }
+
+.row {
+  height: 2.12rem;
+  margin-bottom: 0.2rem;
+  white-space: nowrap;
+}
+
+.syl {
+  display: inline-block;
+  margin: 0 0.3rem;
+  white-space: nowrap;
+}
+
+.cell {
+  display: inline-block;
+  position: relative;
+  width: 2.05rem;
+  height: 2.05rem;
+  line-height: 2.05rem;
+  margin: 0 0.06rem;
+  border: 0.06rem solid #bbb;
+  background: #fff;
+  color: #000;
+  font-size: 1.15rem;
+  font-weight: bold;
+  text-transform: uppercase;
+  vertical-align: top;
+  box-sizing: border-box;
+  -webkit-box-sizing: border-box;
+  overflow: hidden;
+}
+
+.cell.vowel { border-radius: 0.7rem; }
+
+.cell.l2 { font-size: 0.85rem; }
+.cell.l3 { font-size: 0.62rem; }
+
+.cell.open    { border: 0.06rem dashed #777; }
+.cell.typed   { border: 0.1rem solid #000; }
+.cell.correct { background: #000; color: #fff; border: 0.1rem solid #000; }
+.cell.present { background: #bbb; color: #000; border: 0.1rem solid #000; }
+.cell.absent  { background: #fff; color: #777; border: 0.06rem solid #777; }
+.cell.emptyok { background: #000; color: #fff; border: 0.1rem solid #000; }
+.cell.missing { background: #fff; color: #000; border: 0.1rem dashed #000; }
+
+.tag {
+  position: absolute;
+  top: 0.05rem;
+  right: 0.12rem;
+  font-size: 0.5rem;
+  line-height: 0.6rem;
+  font-weight: bold;
+}
+
+/* ---- message ---- */
+
+#message {
+  height: 1.6rem;
+  line-height: 1.6rem;
+  margin: 0.2rem 0.4rem;
+  font-size: 0.75rem;
+  font-weight: bold;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+/* ---- keyboard ---- */
+
+#keyboard { margin: 0 auto 0.3rem; }
+
+.krow {
+  height: 2.3rem;
+  margin-bottom: 0.25rem;
+  white-space: nowrap;
+}
+
+.key {
+  display: inline-block;
+  position: relative;
+  width: 2.1rem;
+  height: 2.3rem;
+  line-height: 2.3rem;
+  margin: 0 0.1rem;
+  border: 0.06rem solid #000;
+  border-radius: 0.25rem;
+  background: #fff;
+  color: #000;
+  font-size: 0.95rem;
+  font-weight: bold;
+  vertical-align: top;
+  box-sizing: border-box;
+  -webkit-box-sizing: border-box;
+  cursor: pointer;
+}
+
+.key.wide { width: 3.2rem; font-size: 1.1rem; }
+.key.digraph { width: 3.4rem; font-size: 0.85rem; }
+
+.key.correct { background: #000; color: #fff; }
+.key.present { background: #bbb; }
+.key.absent  { background: #fff; color: #aaa; border-color: #aaa; }
+
+/* ---- buttons ---- */
+
+#buttons {
+  margin: 0.2rem auto 0;
+  white-space: nowrap;
+}
+
+.btn {
+  display: inline-block;
+  height: 1.7rem;
+  line-height: 1.7rem;
+  padding: 0 0.55rem;
+  margin: 0 0.1rem;
+  border: 0.06rem solid #000;
+  border-radius: 0.25rem;
+  font-size: 0.7rem;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.btn.on { background: #000; color: #fff; }
+
+/* ---- dialogs ---- */
+
+.modal {
+  display: none;
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+  background: #fff;
+  z-index: 10;
+}
+
+.modal-box {
+  position: relative;
+  width: 23rem;
+  margin: 0.8rem auto;
+  padding: 0.6rem 0.8rem 1rem;
+  border: 0.1rem solid #000;
+  text-align: left;
+  font-size: 0.72rem;
+  line-height: 1.35;
+}
+
+.modal-box h2 { font-size: 1rem; margin: 0.4rem 0; }
+.modal-box h3 { font-size: 0.8rem; margin: 0.6rem 0 0.3rem; }
+.modal-box p { margin: 0.4rem 0; }
+.modal-box .small { font-size: 0.6rem; color: #333; }
+
+.close {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.6rem;
+  padding: 0.2rem 0.5rem;
+  border: 0.06rem solid #000;
+  border-radius: 0.25rem;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.wide-btn {
+  display: block;
+  text-align: center;
+  margin: 0.8rem 0 0;
+  font-size: 0.8rem;
+  height: 2rem;
+  line-height: 2rem;
+}
+
+.legend { border-collapse: collapse; margin: 0.4rem 0; }
+.legend td { padding: 0.12rem 0.3rem 0.12rem 0; vertical-align: middle; }
+.legend .cell, .row.mini .cell {
+  width: 1.5rem;
+  height: 1.5rem;
+  line-height: 1.5rem;
+  font-size: 0.8rem;
+  text-align: center;
+}
+.row.mini { height: 1.6rem; text-align: center; }
+.row.mini .cell.l2 { font-size: 0.6rem; }
+.legend .tag, .row.mini .tag { font-size: 0.4rem; top: 0; right: 0.08rem; }
+
+.stats { width: 100%; text-align: center; margin: 0.4rem 0; }
+.stats td { width: 25%; font-size: 0.65rem; }
+.stats b { font-size: 1.2rem; }
+
+.dist { height: 1rem; margin: 0.2rem 0; white-space: nowrap; }
+.dist .n { display: inline-block; width: 1rem; font-weight: bold; vertical-align: top; }
+.dist .barwrap { display: inline-block; width: 20rem; vertical-align: top; }
+.dist .bar {
+  display: inline-block;
+  height: 1rem;
+  line-height: 1rem;
+  background: #777;
+  color: #fff;
+  text-align: right;
+  padding-right: 0.25rem;
+  font-weight: bold;
+  box-sizing: border-box;
+  -webkit-box-sizing: border-box;
+}
+.dist .bar.mine { background: #000; }
+
+.answer { font-size: 0.85rem; margin-top: 0.6rem; }
