@@ -110,6 +110,22 @@ body {
 .cell.emptyok { background: #000; color: #fff; border: 0.1rem solid #000; }
 .cell.missing { background: #fff; color: #000; border: 0.1rem dashed #000; }
 
+.cell.split { border: 0.1rem solid #000; background: #fff; line-height: 1.85rem; }
+
+.part {
+  display: inline-block;
+  position: relative;
+  height: 100%;
+  vertical-align: top;
+  text-align: center;
+}
+
+.part.correct { background: #000; color: #fff; }
+.part.present { background: #bbb; color: #000; }
+.part.absent  { background: #fff; color: #777; }
+
+.part .tag { right: 0.04rem; font-size: 0.42rem; }
+
 .tag {
   position: absolute;
   top: 0.05rem;
@@ -250,6 +266,7 @@ body {
 }
 .row.mini { height: 1.6rem; text-align: center; }
 .row.mini .cell.l2 { font-size: 0.6rem; }
+.legend .cell.split, .row.mini .cell.split { line-height: 1.3rem; }
 .legend .tag, .row.mini .tag { font-size: 0.4rem; top: 0; right: 0.08rem; }
 
 .stats { width: 100%; text-align: center; margin: 0.4rem 0; }
@@ -274,3 +291,4 @@ body {
 .dist .bar.mine { background: #000; }
 
 .answer { font-size: 0.85rem; margin-top: 0.6rem; }
+.legend .part .tag { display: none; }
