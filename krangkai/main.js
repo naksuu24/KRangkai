@@ -124,26 +124,44 @@ function isValidGuess(w) {
 
 /* ---------- scoring ---------- */
 
+// Scores one guess. Every box gets { box, parts, more }:
+//  box   state of the whole box: correct, present, absent, emptyok, missing,
+//        or split when the letters inside one box scored differently (PR, AU)
+//  parts state of each letter (unit) in the box, in order
+//  more  the letters here are right but the answer has more in this box
+// Letters are scored one by one: right box first, then anywhere else in the
+// word, each answer letter used at most once (like Wordle with repeats).
 function evaluate(guessSlots, answerSlots) {
-  var marks = [], left = {}, i, g;
+  var marks = [], left = {}, rest = [], i, j, k, u;
   for (i = 0; i < SLOTS; i++) {
+    var g = toUnits(guessSlots[i]), a = toUnits(answerSlots[i]);
+    var parts = [];
     if (guessSlots[i] === answerSlots[i]) {
-      marks[i] = guessSlots[i] ? MARK.correct : MARK.emptyok;
+      for (j = 0; j < g.length; j++) { parts.push(MARK.correct); }
+      a = [];
     } else {
-      marks[i] = MARK.none;
-      if (answerSlots[i]) { left[answerSlots[i]] = (left[answerSlots[i]] || 0) + 1; }
+      for (j = 0; j < g.length; j++) {
+        k = a.indexOf(g[j]);
+        if (k >= 0) { parts.push(MARK.correct); a.splice(k, 1); } else { parts.push(MARK.none); }
+      }
     }
+    rest.push(a);
+    for (j = 0; j < a.length; j++) { left[a[j]] = (left[a[j]] || 0) + 1; }
+    marks.push({ box: '', parts: parts, more: false });
   }
   for (i = 0; i < SLOTS; i++) {
-    if (marks[i]) { continue; }
-    g = guessSlots[i];
-    if (!g) {
-      marks[i] = MARK.missing;
-    } else if (left[g]) {
-      marks[i] = MARK.present;
-      left[g] -= 1;
+    var m = marks[i], g2 = toUnits(guessSlots[i]);
+    for (j = 0; j < m.parts.length; j++) {
+      if (m.parts[j]) { continue; }
+      u = g2[j];
+      if (left[u]) { m.parts[j] = MARK.present; left[u] -= 1; } else { m.parts[j] = MARK.absent; }
+    }
+    if (!m.parts.length) {
+      m.box = answerSlots[i] ? MARK.missing : MARK.emptyok;
     } else {
-      marks[i] = MARK.absent;
+      m.box = m.parts[0];
+      for (j = 1; j < m.parts.length; j++) { if (m.parts[j] !== m.box) { m.box = 'split'; } }
+      m.more = m.box === MARK.correct && rest[i].length > 0;
     }
   }
   return marks;
@@ -235,16 +253,12 @@ function applyGuess(word, silent) {
 }
 
 function updateKeyStates(slots, marks) {
-  var answerUnits = {}, au = toUnits(game.answer), i, j;
-  for (i = 0; i < au.length; i++) { answerUnits[au[i]] = 1; }
+  var i, j;
   for (i = 0; i < SLOTS; i++) {
     if (!slots[i]) { continue; }
     var units = toUnits(slots[i]);
     for (j = 0; j < units.length; j++) {
-      var u = units[j], state;
-      if (marks[i] === MARK.correct) { state = 'correct'; }
-      else if (answerUnits[u]) { state = 'present'; }
-      else { state = 'absent'; }
+      var u = units[j], state = marks[i].parts[j];
       if (RANK[state] > RANK[game.keys[u] || '']) { game.keys[u] = state; }
     }
   }
@@ -369,20 +383,33 @@ function buildKeyboard() {
 
 function keyHandler(k) { return function () { pressKey(k); }; }
 
-function setCell(c, text, state, base) {
-  var cls = base + (state ? ' ' + state : '');
-  if (text.length === 2) { cls += ' l2'; } else if (text.length > 2) { cls += ' l3'; }
-  if (c.className !== cls) { c.className = cls; }
-  var shown = text;
-  if (state === MARK.emptyok) { shown = '\u2013'; }
-  if (state === MARK.missing) { shown = '?'; }
-  var sig = (state || '') + '|' + shown;
-  if (c.getAttribute('data-t') !== sig) {
-    c.innerHTML = '';
-    c.appendChild(document.createTextNode(shown));
-    if (state === MARK.present) { c.appendChild(el('span', 'tag', '\u25a1')); }
-    if (state === MARK.absent) { c.appendChild(el('span', 'tag', '\u00d7')); }
-    c.setAttribute('data-t', sig);
+var TAGS = { present: '\u25a1', absent: '\u00d7' };
+
+function tagHTML(ch) { return ch ? '<span class="tag">' + ch + '</span>' : ''; }
+
+// Class and inner HTML for one box. mark is a scored box, or null while typing.
+function cellView(text, mark, base) {
+  var size = text.length === 2 ? ' l2' : (text.length > 2 ? ' l3' : '');
+  if (!mark) { return { cls: base + size, html: text }; }
+  if (mark.box === MARK.emptyok) { return { cls: base + ' emptyok', html: '\u2013' }; }
+  if (mark.box === MARK.missing) { return { cls: base + ' missing', html: '?' }; }
+  if (mark.box !== 'split') {
+    return { cls: base + ' ' + mark.box + size,
+             html: text + tagHTML(mark.more ? '+' : TAGS[mark.box]) };
+  }
+  var units = toUnits(text), w = Math.floor(10000 / units.length) / 100, html = '';
+  for (var j = 0; j < units.length; j++) {
+    html += '<span class="part ' + mark.parts[j] + '" style="width:' + w + '%">' +
+            units[j] + tagHTML(TAGS[mark.parts[j]]) + '</span>';
+  }
+  return { cls: base + ' split' + size, html: html };
+}
+
+function setCell(c, view) {
+  if (c.className !== view.cls) { c.className = view.cls; }
+  if (c.getAttribute('data-t') !== view.html) {
+    c.innerHTML = view.html;
+    c.setAttribute('data-t', view.html);
   }
 }
 
@@ -392,11 +419,11 @@ function renderRows() {
     for (var i = 0; i < SLOTS; i++) {
       var base = 'cell' + (i % 3 === 1 ? ' vowel' : '');
       if (r < game.rows.length) {
-        setCell(cells[r][i], game.rows[r].slots[i], game.rows[r].marks[i], base);
+        setCell(cells[r][i], cellView(game.rows[r].slots[i], game.rows[r].marks[i], base));
       } else if (r === game.rows.length && live) {
-        setCell(cells[r][i], live[i], live[i] ? 'typed' : 'open', base);
+        setCell(cells[r][i], cellView(live[i], null, base + (live[i] ? ' typed' : ' open')));
       } else {
-        setCell(cells[r][i], '', '', base);
+        setCell(cells[r][i], cellView('', null, base));
       }
     }
   }
@@ -448,11 +475,8 @@ function miniRow(guess, answer) {
   for (var s = 0; s < SYLLABLES; s++) {
     html += '<div class="syl">';
     for (var t = 0; t < 3; t++) {
-      var i = s * 3 + t, txt = gs[i], st = marks[i];
-      if (st === MARK.emptyok) { txt = '\u2013'; }
-      if (st === MARK.missing) { txt = '?'; }
-      var tag = st === MARK.present ? '<span class="tag">\u25a1</span>' : (st === MARK.absent ? '<span class="tag">\u00d7</span>' : '');
-      html += '<div class="cell' + (t === 1 ? ' vowel' : '') + ' ' + st + (txt.length > 1 ? ' l2' : '') + '">' + txt + tag + '</div>';
+      var v = cellView(gs[s * 3 + t], marks[s * 3 + t], 'cell' + (t === 1 ? ' vowel' : ''));
+      html += '<div class="' + v.cls + '">' + v.html + '</div>';
     }
     html += '</div>';
   }
@@ -475,6 +499,10 @@ function showHelp() {
   h += '<tr><td>' + legendCell('absent', 'R', '\u00d7') + '</td><td>Silang: tidak ada di kata.</td></tr>';
   h += '<tr><td>' + legendCell('emptyok', '\u2013') + '</td><td>Kotak ini memang kosong.</td></tr>';
   h += '<tr><td>' + legendCell('missing', '?') + '</td><td>Kotak ini seharusnya berisi huruf.</td></tr>';
+  h += '<tr><td>' + legendCell('correct', 'P', '+') + '</td><td>Huruf benar, tapi kotak ini masih kurang huruf.</td></tr>';
+  h += '<tr><td><div class="cell split l2"><span class="part absent" style="width:50%">P' + tagHTML('\u00d7') +
+       '</span><span class="part present" style="width:50%">R' + tagHTML('\u25a1') + '</span></div></td>' +
+       '<td>Kotak berisi dua huruf dinilai per huruf.</td></tr>';
   h += '</table>';
   h += '<p>Contoh: jawabannya <b>' + prettySplit('jendela').toUpperCase() + '</b>, tebakan <b>' +
        prettySplit('kelapa').toUpperCase() + '</b>:</p>';
